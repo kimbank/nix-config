@@ -1,3 +1,0 @@
-# Preserve retired local Herdr runtime state without tracking it.
-*
-!.gitignore
