@@ -91,6 +91,9 @@ in
             ANDROID_HOME = "$HOME/Library/Android/sdk";
             ANDROID_SDK_ROOT = "$HOME/Library/Android/sdk";
             SSH_AUTH_SOCK = "${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
+            # Opt out of CLI/desktop telemetry (honored by T3 Code and tools supporting DNT).
+            DO_NOT_TRACK = "1";
+            T3CODE_TELEMETRY_ENABLED = "false";
           };
           sessionPath = [
             "$HOME/.local/bin"

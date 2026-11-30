@@ -59,6 +59,7 @@ _:
   "stats"
 
   # T
+  "t3-code"
   "tailscale-app"
   "telegram"
 
