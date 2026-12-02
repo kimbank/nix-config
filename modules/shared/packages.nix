@@ -27,6 +27,7 @@ with pkgs;
 
   # F
   fd
+  ffmpeg
   fzf
 
   # G
@@ -74,6 +75,7 @@ with pkgs;
   rustfmt
 
   # S
+  sherpa-onnx
   ssh-tresor
 
   # T
@@ -88,6 +90,7 @@ with pkgs;
 
   # W
   wget
+  whisper-cpp
   witr
   worktrunk
 
