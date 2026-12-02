@@ -37,16 +37,10 @@ _:
   # L
   "libreoffice"
 
-  # N
-  "nextcloud"
-
   # O
   "obsidian"
-  "opencode-desktop"
-  "open-design"
 
   # P
-  "postman"
   "protonvpn"
 
   # R
