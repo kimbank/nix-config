@@ -22,6 +22,7 @@ _:
   "cursor"
 
   # D
+  "discord"
   "dockdoor" # for alt + tab
 
   # G
