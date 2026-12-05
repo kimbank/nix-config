@@ -28,6 +28,9 @@ _:
   "ghostty"
   "google-chrome"
 
+  # H
+  "hermes-desktop"
+
   # J
   "jetbrains-toolbox"
 

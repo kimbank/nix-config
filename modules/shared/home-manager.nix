@@ -1,5 +1,13 @@
 { lib, pkgs, ... }:
 
+let
+  # Home Manager already adds ~/.local/bin via hm-session-vars.sh, but read-only
+  # ~/.zshrc and ~/.zprofile fail installers (such as Hermes Desktop) that grep
+  # for a literal PATH=.*\.local/bin entry before appending to both files.
+  localBinPathGuard = ''
+    case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+  '';
+in
 {
   zsh = {
     enable = true;
@@ -17,11 +25,16 @@
       plugins = [ "git" ];
     };
 
+    profileExtra = localBinPathGuard;
+
     # Worktrunk defines a shell function so worktree switches can change the
     # current shell directory. Load it after oh-my-zsh has initialized compdef.
-    initContent = lib.mkOrder 850 ''
-      eval "$(${pkgs.worktrunk}/bin/wt config shell init zsh)"
-    '';
+    initContent = lib.mkMerge [
+      (lib.mkOrder 850 ''
+        eval "$(${pkgs.worktrunk}/bin/wt config shell init zsh)"
+      '')
+      localBinPathGuard
+    ];
 
     # custom alias
     shellAliases = {
