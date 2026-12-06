@@ -4,9 +4,10 @@ _:
   "1password"
 
   # A
+  "android-studio"
+  "anki"
   "antigravity"
   "antigravity-cli"
-  "android-studio"
 
   # B
   "bettermouse"
