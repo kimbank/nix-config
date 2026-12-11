@@ -70,5 +70,6 @@
   "intellij.dataSharing": "none",
   "[graphql]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  },
+  "prisma.hidePrisma6Prompts": true
 }

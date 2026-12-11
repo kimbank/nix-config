@@ -46,6 +46,7 @@ _:
   "obsidian"
 
   # P
+  "paseo"
   "protonvpn"
 
   # R
