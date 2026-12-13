@@ -29,7 +29,14 @@ This repository is a macOS-first `nix-darwin` flake for a single Apple Silicon h
 - A normal `git clone ...` is sufficient; there is no submodule initialization step.
 - If a task edits files inside `modules/shared/config/`, stage those parent-repo changes directly before running Nix builds if you want Nix to evaluate the updated working tree contents.
 - The `build` and `build-switch` helper apps export `NIX_CONFIG_REPO_ROOT` from the current git top-level and run with `--impure` so writable config links under `modules/shared/config/` can point at the live checkout instead of the Nix store.
-- Prefer keeping `modules/shared/files.nix` as a simple target-to-directory mapping table. When an app needs selective tracking, put that policy in `modules/shared/config/<app>/.gitignore` instead of encoding ignore rules in the Nix module.
+- Put app-specific tracking rules in `modules/shared/config/<app>/.gitignore`. Check both filenames and contents before staging. A staged local file can enter the Nix store even before a commit.
+
+### Home Manager links
+
+- Before adding a link, inspect `modules/shared/files.nix`, the platform's `files.nix`, and the `home.file` merge in its `home-manager.nix`. Check for an existing owner of the destination, including parent directory links.
+- Use the existing `configPath` helper in `modules/shared/files.nix`. Map individual files when the application also writes sessions or caches. Keep ordinary links to one declaration each.
+- Use Home Manager's standard link and conflict handling. Add a custom helper, platform flag or activation hook only for a confirmed requirement the existing mapping cannot meet.
+- Check the generated link targets in a temporary home. For ignored local files, use the Git-backed build helper and verify that the store contains links only.
 
 ## Mirror Publishing
 
@@ -52,7 +59,7 @@ Use these commands from the repo root:
 
 Important:
 
-- Stage tracked changes before `build` or `build-switch` if you want Nix to see them: `git add .`
+- Stage reviewed files with `git add -- <paths>` before `build` or `build-switch` so the Git-backed flake sees them.
 - `build-switch` runs `darwin-rebuild switch` via [`apps/aarch64-darwin/build-switch`](apps/aarch64-darwin/build-switch)
 - Use the helper commands from the repo root when you need writable app-config links, because they set `NIX_CONFIG_REPO_ROOT` for the current checkout before evaluation.
 - Because this repo manages both Homebrew itself and its taps through `nix-homebrew` with immutable tap pins, use `update-homebrew` instead of `brew update` when you need newer Homebrew metadata. Add extra taps as `flake = false` inputs in `flake.nix` and wire them through `nix-homebrew.taps` using Homebrew's on-disk tap directory names such as `owner/homebrew-name`.
@@ -71,8 +78,6 @@ Important:
 - OpenSSH client config policy: [`modules/shared/config/ssh/README.md`](modules/shared/config/ssh/README.md)
 - Local 1Password SSH Agent config policy: [`modules/shared/config/1Password/README.md`](modules/shared/config/1Password/README.md)
 - Small repo-local shared packages and package compositions: [`modules/shared/pkgs`](modules/shared/pkgs)
-- SSH Tresor CLI: upstream flake input and overlay wiring in [`flake.nix`](flake.nix), with the package entry in [`modules/shared/packages.nix`](modules/shared/packages.nix)
-- Interactive 1Password-to-ssh-tresor helper: [`scripts/ssh-tresor-from-1password/main.sh`](scripts/ssh-tresor-from-1password/main.sh)
 - macOS-only Nix packages: [`modules/darwin/packages.nix`](modules/darwin/packages.nix)
 - Homebrew CLI formulae: [`modules/darwin/home-manager.nix`](modules/darwin/home-manager.nix)
 - Ratune CLI: upstream flake and overlay in [`flake.nix`](flake.nix), package in [`modules/shared/packages.nix`](modules/shared/packages.nix)
@@ -98,8 +103,8 @@ Important:
   - Local multi-account Git config guide: [`modules/shared/config/git/README.md`](modules/shared/config/git/README.md)
   - Neovim: [`modules/shared/config/nvim`](modules/shared/config/nvim)
   - Local secrets policy: [`modules/shared/config/secrets/README.md`](modules/shared/config/secrets/README.md)
-  - Local SSH public-key storage guide: [`modules/shared/config/secrets/ssh/README.md`](modules/shared/config/secrets/ssh/README.md)
-  - Local ssh-tresor payload guide: [`modules/shared/config/secrets/tresor/README.md`](modules/shared/config/secrets/tresor/README.md)
+  - Local SSH key storage guide: [`modules/shared/config/secrets/ssh/README.md`](modules/shared/config/secrets/ssh/README.md)
+  - Local environment files: [`modules/shared/config/secrets/direnv/README.md`](modules/shared/config/secrets/direnv/README.md)
   - OpenSSH client config guide: [`modules/shared/config/ssh/README.md`](modules/shared/config/ssh/README.md)
   - WezTerm: [`modules/shared/config/wezterm`](modules/shared/config/wezterm)
   - Worktrunk user config: [`modules/shared/config/worktrunk/config.toml`](modules/shared/config/worktrunk/config.toml)
@@ -127,13 +132,11 @@ Important:
 - `cliamp` is managed from the pinned nixpkgs package set in [`modules/shared/packages.nix`](modules/shared/packages.nix). Its wrapper supplies `ffmpeg` and `yt-dlp`, so update it with nixpkgs and do not use the imperative `cliamp upgrade` command.
 - `cloudflared` is managed from the pinned nixpkgs package set in [`modules/shared/packages.nix`](modules/shared/packages.nix). Quick Tunnels do not require login; keep locally managed tunnel credentials (`cert.pem` and `<TUNNEL-UUID>.json`) under `~/.cloudflared` and never track them in this repository.
 - `mpv` is managed through Home Manager's `programs.mpv` module in [`modules/shared/home-manager.nix`](modules/shared/home-manager.nix), not Homebrew. Keep `hwdec = "auto"` for Apple Silicon hardware decoding and keep `scriptOpts.ytdl_hook.ytdl_path` pinned to `lib.getExe pkgs.yt-dlp` so shell and app-bundle launches use the same nixpkgs executable.
-- `ssh-tresor` is managed through its pinned upstream flake and overlay, then exposed from [`modules/shared/packages.nix`](modules/shared/packages.nix). Update it with `nix flake update ssh-tresor` rather than `cargo install` or an ad hoc Homebrew formula.
 - GitHub CLI is managed through Home Manager's `programs.gh` module in [`modules/shared/home-manager.nix`](modules/shared/home-manager.nix). Keep `git_protocol` declaratively set to SSH, leave the HTTPS credential helper disabled while authentication comes from `GH_TOKEN`, and do not place tokens in `programs.gh.hosts`.
 - Git and Git LFS are installed as shared packages from [`modules/shared/packages.nix`](modules/shared/packages.nix), while Home Manager's `programs.git` module intentionally stays disabled. [`modules/shared/files.nix`](modules/shared/files.nix) links [`modules/shared/config/git`](modules/shared/config/git) to `~/.config/git`; track the shared config with `user.useConfigOnly = true`, keep account-specific includes ignored, and avoid a fallback global identity so missing directory-account routing fails visibly.
 - [`modules/shared/files.nix`](modules/shared/files.nix) links [`modules/shared/config/ssh`](modules/shared/config/ssh) to `~/.config/ssh`, while Home Manager intentionally leaves `~/.ssh/config` unmanaged. Users opt in with `Include ~/.config/ssh/index.conf`; track shared defaults, keep host-specific fragments ignored under `local/`, put specific hosts before `Host *`, and do not link the whole `~/.ssh` directory because it also contains `known_hosts`, private keys, and runtime files.
 - [`modules/shared/files.nix`](modules/shared/files.nix) links [`modules/shared/config/1Password`](modules/shared/config/1Password) to the official `~/.config/1Password` path. The tracked `ssh/agent.toml` intentionally publishes the `my.1password.com` account selector to expose eligible SSH keys from all its vaults; keep other local 1Password state ignored and use host-specific `IdentityFile` plus `IdentitiesOnly yes` when Agent key ordering must not choose authentication identity.
-- Use [`scripts/ssh-tresor-from-1password/main.sh`](scripts/ssh-tresor-from-1password/main.sh) for the repeatable interactive flow that reads a 1Password secret, selects an agent fingerprint, and writes an armored tresor from either a local file name under `~/.config/secrets/tresor` or an absolute path. Keep the secret on the `op read` pipeline, create the destination through a same-directory temporary file, and preserve mode `0600` when maintaining this helper.
-- Ratune follows the upstream default branch through `flake.lock`. Include both upstream CLIs in routine updates with `nix flake update nixpkgs home-manager darwin ssh-tresor ratune`.
+- Ratune follows the upstream default branch through `flake.lock`. Include Ratune in routine updates with `nix flake update nixpkgs home-manager darwin ratune`.
 - CodexBar is installed from the pinned official `homebrew/cask` input, and its Sparkle updater is disabled through Home Manager defaults so updates stay on the declarative Homebrew path. Leave interactive provider and credential preferences user-managed in CodexBar.
 - Claude Code CLI is managed through the Homebrew cask `claude-code@latest` rather than nixpkgs, so use `nix run .#update-homebrew` when you want newer pinned Claude Code releases in this repo.
 - If `which claude` still resolves to an older native or npm installation after switching, remove that copy instead of changing this repo's PATH order just to prefer Claude Code.
@@ -145,7 +148,8 @@ Important:
 - Keep the primary Ghostty config file named `config` for `cmux` compatibility, and use `config.ghostty` only as a shim when you need Ghostty tooling to resolve the same settings.
 - WezTerm is installed via Homebrew cask, and [`modules/shared/files.nix`](modules/shared/files.nix) links the whole [`modules/shared/config/wezterm`](modules/shared/config/wezterm) directory into `~/.config/wezterm` as a writable repo-backed symlink when built through the helper commands.
 - The standalone `kimbank/.config` repository is a mirror publish target for [`modules/shared/config`](modules/shared/config), not the source of truth.
-- Local secret payloads live under [`modules/shared/config/secrets`](modules/shared/config/secrets), which [`modules/shared/files.nix`](modules/shared/files.nix) links to `~/.config/secrets`. Keep payloads ignored by default, track only the documentation allowlist, never place plaintext credentials there, and add an explicit negation rule only when a specific public or `ssh-tresor`-encrypted file is intentionally meant to enter Git and the `.config` mirror.
+- Keep all [project rules](modules/shared/config/direnv/README.md) local to the machine. In `modules/shared/config/direnv/`, track only the root `.gitignore` and `README.md`. Use fictional examples in shared guides. Check staged filenames and contents for personal, employer, client and side-project identifiers before building or publishing.
+- Follow the [local credentials guide](modules/shared/config/secrets/README.md). SSH pairs and dotenv files live only in the local checkout under `modules/shared/config/secrets`. Keep secrets, AWS and OCI profiles, and keys out of Git, the standalone mirror and the Nix store. In each of `secrets/`, `aws/` and `oci/`, track only the ignore policy and allowlisted guides. Read local credentials at runtime. Never print their values or clean ignored credentials.
 - Worktrunk user config lives under [`modules/shared/config/worktrunk`](modules/shared/config/worktrunk) and [`modules/shared/files.nix`](modules/shared/files.nix) links that whole directory into `~/.config/worktrunk`. Runtime state such as `approvals.toml` or `config.toml.lock` should stay ignored via the directory-local `.gitignore`.
 - Neovim is installed by Home Manager, but the config is dotfile-style and lives in the repo-managed directory [`modules/shared/config/nvim`](modules/shared/config/nvim). [`modules/shared/files.nix`](modules/shared/files.nix) links that whole directory into `~/.config/nvim`, and plugins are bootstrapped inside the config via `lazy.nvim` rather than `programs.neovim.plugins`.
 - Keep `programs.neovim.sideloadInitLua = true` while the whole Neovim config directory is linked out of store. This lets Home Manager load generated provider setup through the wrapper without trying to create a second `~/.config/nvim/init.lua` inside the repo-owned directory.
@@ -182,7 +186,7 @@ Important:
 For most config changes:
 
 1. Edit the relevant Nix files.
-2. Stage tracked changes with `git add .` when needed.
+2. Stage only reviewed paths and check `git diff --cached` before building.
 3. Run `nix run .#build`.
 4. If the user wants the config applied, run `nix run .#build-switch`.
 

@@ -9,7 +9,7 @@ disabled so it does not generate a competing global identity or config file.
 
 The directory-level `.gitignore` tracks the shared `config`, this documentation,
 and the ignore policy itself. Account include files may contain account names,
-email addresses, checkout paths, and SSH public-key paths, so `github/` stays
+email addresses, checkout paths, and SSH key paths, so `github/` and `gitlab/` stay
 local and must not enter this repository or the standalone `.config` mirror.
 
 Expected local layout:
@@ -19,7 +19,7 @@ Expected local layout:
 ├── config
 └── github/
     ├── index.inc
-    ├── github-kimbank.inc
+    ├── github-example.inc
     └── ...
 ```
 
@@ -52,15 +52,17 @@ key selection:
     name = example
     email = example@example.com
 [core]
-    sshCommand = ssh -o IdentitiesOnly=yes -o IdentityFile=$HOME/.config/secrets/ssh/github-example.pub
+    sshCommand = ssh -o BatchMode=yes -o IdentityAgent=none -o IdentitiesOnly=yes -i $HOME/path/to/nix-config/modules/shared/config/secrets/ssh/github/example
 ```
 
 Git silently ignores the include when the local router does not exist. The
 tracked config sets `user.useConfigOnly = true`, so a missing account identity
 causes commits to fail clearly instead of letting Git guess one from the host.
 
-The `IdentityFile` is a public key. OpenSSH uses it to select the matching key
-from the configured 1Password SSH Agent, which performs the private-key signing.
+Set the path in each ignored account include to the matching local private key.
+Use the actual checkout root on that machine. Batch mode prevents interactive
+SSH prompts, so verify a new host key before first use. An explicit agent
+override keeps older shells from asking 1Password for the same identity.
 
 Do not define a fallback `user.name`, `user.email`, or GitHub `sshCommand` in the
 top-level config. A repository outside the account buckets should fail clearly

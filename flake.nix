@@ -11,10 +11,6 @@
       url = "github:LnL7/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ssh-tresor = {
-      url = "github:haraldh/ssh-tresor";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-bundle = {
       url = "github:homebrew/homebrew-bundle";
@@ -45,7 +41,6 @@
       ratune,
       home-manager,
       nixpkgs,
-      ssh-tresor,
     }@inputs:
     let
       loginUser = "kimbank";
@@ -61,10 +56,7 @@
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs (darwinSystems ++ linuxSystems) f;
       upstreamOverlaysModule = {
-        nixpkgs.overlays = [
-          ratune.overlays.default
-          ssh-tresor.overlays.default
-        ];
+        nixpkgs.overlays = [ ratune.overlays.default ];
       };
 
       devShell =

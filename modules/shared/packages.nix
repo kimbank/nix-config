@@ -76,7 +76,6 @@ with pkgs;
 
   # S
   sherpa-onnx
-  ssh-tresor
 
   # T
   terraform

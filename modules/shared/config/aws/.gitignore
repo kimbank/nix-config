@@ -1,0 +1,4 @@
+# Keep machine-specific profiles, credentials, signing keys and caches local.
+*
+!/.gitignore
+!/README.md

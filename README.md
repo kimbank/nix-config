@@ -29,6 +29,7 @@ macOS-first Nix configuration that follows the same high-level layout as the ref
 │   │   └── packages.nix
 │   └── shared/               # Shared packages, shell config, files
 │       ├── config/           # App config trees tracked in this repo
+│       │   ├── aws/          # Local profiles and credentials, file links from ~/.aws
 │       │   ├── cmux/
 │       │   ├── dev-infra/
 │       │   │   ├── README.md
@@ -37,13 +38,15 @@ macOS-first Nix configuration that follows the same high-level layout as the ref
 │       │   │   │   └── Dockerfile
 │       │   │   └── mysql-init/
 │       │   │   │   └── 001-admin-superuser.sql
+│       │   ├── direnv/       # Machine-local rules, shared guide and ignore policy
 │       │   ├── ghostty/
 │       │   ├── nvim/
+│       │   ├── oci/          # ~/.oci/config links here, key_file uses direct paths
 │       │   ├── secrets/
 │       │   │   ├── README.md
-│       │   │   ├── ssh/
+│       │   │   ├── direnv/
 │       │   │   │   └── README.md
-│       │   │   └── tresor/
+│       │   │   └── ssh/
 │       │   │       └── README.md
 │       │   ├── vscode/
 │       │   └── wezterm/
@@ -60,9 +63,8 @@ macOS-first Nix configuration that follows the same high-level layout as the ref
 │   └── README.md
 └── scripts/                # Interactive setup and maintenance helpers
     ├── README.md
-    ├── adb-shutter-sound-off/
-    └── ssh-tresor-from-1password/
-        └── main.sh
+    └── adb-shutter-sound-off/
+        └── adb-shutter-sound-off.sh
 ```
 
 ## For macOS
@@ -163,7 +165,7 @@ Current split:
 - Home Manager-integrated programs such as GitHub CLI and mpv: `modules/shared/home-manager.nix`
 - Small repo-local shared packages: `modules/shared/pkgs/`
 - macOS-specific Nix packages: `modules/darwin/packages.nix`
-- Upstream-flake CLI packages such as `ssh-tresor`: pin the input and wire its overlay through `upstreamOverlaysModule` in `flake.nix`, then list the package in `modules/shared/packages.nix`
+- Upstream-flake CLI packages such as `ratune`: pin the input and wire its overlay through `upstreamOverlaysModule` in `flake.nix`, then list the package in `modules/shared/packages.nix`
 - Homebrew formulae: `modules/darwin/home-manager.nix`
 - Homebrew casks: `modules/darwin/casks.nix`
 - Antigravity CLI (`agy`) is managed by the `antigravity-cli` Homebrew cask. Refresh its pin with `nix run .#update-homebrew` and apply it with `nix run .#build-switch`.
@@ -206,9 +208,15 @@ Tracked app config under `modules/shared/config/` is linked back into the live a
 
 [`modules/shared/config/bettermouse/`](modules/shared/config/bettermouse/README.md) is a backup-only exception: it stores a BetterMouse settings export with manual restore instructions. Home Manager does not link or automatically import this backup.
 
-Local SSH public keys and `ssh-tresor` payloads live under [`modules/shared/config/secrets/`](modules/shared/config/secrets/README.md), which is linked to `~/.config/secrets`. Its allowlist-style `.gitignore` tracks only documentation by default, so local payload files remain available through the writable symlink without entering this repository or the standalone `.config` mirror. Explicitly add a negation rule only when a particular public or encrypted file should be published. Run [`scripts/ssh-tresor-from-1password/main.sh`](scripts/ssh-tresor-from-1password/main.sh) to interactively encrypt a 1Password secret into an armored `.tresor` file.
+[Project environment rules](modules/shared/config/direnv/README.md) are local to each machine. Each directory's `.envrc` loads its rule directly with `source_env`. Create these rules locally after cloning. Only the guide and ignore policy are shared through Git and the config mirror.
 
-Multi-account Git configuration lives under [`modules/shared/config/git/`](modules/shared/config/git/README.md), which is linked to `~/.config/git`. Its shared `config`, documentation, and ignore policy are tracked, while account include files stay local so identities, checkout paths, and SSH key metadata do not enter Git or the `.config` mirror. The shared config enables `user.useConfigOnly` so a missing local account rule fails clearly instead of producing commits with a guessed identity. Git and Git LFS remain declarative packages, but Home Manager's `programs.git` module is intentionally disabled so it cannot inject a fallback identity that masks a missing account rule.
+[AWS](modules/shared/config/aws/README.md) and [OCI](modules/shared/config/oci/README.md) keep their local profile files in the checkout. [Home Manager](modules/shared/files.nix) links `~/.aws/config`, `~/.aws/credentials` and `~/.oci/config` individually. Login sessions and caches stay in the home directory. Only the guides and ignore rules in these two trees belong in Git.
+
+Restore the local files and review existing destinations before switching. Use the build helpers to supply the checkout path. Missing sources can leave dangling links, and builds without the checkout path can fail because the local files are excluded from Git.
+
+[Local credentials](modules/shared/config/secrets/README.md) include SSH key pairs and dotenv files. The current Home Manager link exposes this directory at `~/.config/secrets`. The local files are excluded from Git and the config mirror. Keep private material out of the Nix store and retain recovery copies outside the checkout.
+
+Multi-account Git configuration lives under [`modules/shared/config/git/`](modules/shared/config/git/README.md), which is linked to `~/.config/git`. Its shared `config`, documentation, and ignore policy are tracked, while account include files stay local so identities, checkout paths, and SSH key metadata do not enter Git or the `.config` mirror. Local account files select private keys directly and disable agent signing for Git SSH commands. The shared config enables `user.useConfigOnly` so a missing local account rule fails clearly instead of producing commits with a guessed identity. Git and Git LFS remain declarative packages, but Home Manager's `programs.git` module is intentionally disabled so it cannot inject a fallback identity that masks a missing account rule.
 
 OpenSSH client configuration uses the tracked [`modules/shared/config/ssh/`](modules/shared/config/ssh/README.md) tree, linked to `~/.config/ssh`. Home Manager deliberately leaves `~/.ssh/config` unmanaged; opt in by adding `Include ~/.config/ssh/index.conf` there. Shared Colima and 1Password Agent defaults are tracked in `index.conf`, while host-specific names, addresses, users, and checkout paths stay in ignored local fragments. The entire `~/.ssh` directory, including `known_hosts`, remains outside the repo-backed link.
 
@@ -216,10 +224,13 @@ The optional 1Password SSH Agent configuration lives under [`modules/shared/conf
 
 ### 9. Stage the repo before building
 
-If you are using git, stage the files first so Nix sees the current working tree contents.
+Stage only the files intended for the Git-backed flake. Review filenames and
+contents before building, including new files. For example, after changing
+the shared link declarations, run
 
 ```sh
-git add .
+git add -- modules/shared/files.nix
+git diff --cached
 ```
 
 ### 10. Verify the build
@@ -247,10 +258,10 @@ exec zsh -l
 General workflow:
 
 1. Edit the Nix files.
-2. To update Nix packages, Home Manager, nix-darwin, and the upstream CLIs together, run `nix flake update nixpkgs home-manager darwin ssh-tresor ratune`.
-3. For a single upstream CLI, run `nix flake update ratune` or `nix flake update ssh-tresor`.
+2. To update Nix packages, Home Manager, nix-darwin, and Ratune together, run `nix flake update nixpkgs home-manager darwin ratune`.
+3. To update Ratune alone, run `nix flake update ratune`.
 4. If you need newer Nix-managed Homebrew metadata, run `nix run .#update-homebrew` to refresh both `nix-homebrew` and the pinned official tap inputs in `flake.lock`.
-5. Run `git add .` if you created or changed tracked files, including app config under `modules/shared/config/`.
+5. Stage reviewed paths with `git add -- <paths>` and check `git diff --cached`.
 6. Run `nix run .#build` to verify.
 7. Run `nix run .#build-switch` to apply.
 
@@ -279,8 +290,8 @@ When you add a new repo-backed dotfiles tree, the usual pattern is:
 
 1. Create a directory under `modules/shared/config/<app>`.
 2. If the app writes cache, lock, or secret files alongside the config, add a local `.gitignore` there to keep only the files you want tracked.
-3. Add one mapping in `modules/shared/files.nix`.
-4. Run `git add .` and `nix run .#build`.
+3. Check the existing mappings in `modules/shared/files.nix`. Use `configPath` for the directory or map individual files when caches and sessions must stay in the home directory.
+4. Stage the reviewed paths, check `git diff --cached` and run `nix run .#build`.
 
 ## Standalone Config Mirrors
 

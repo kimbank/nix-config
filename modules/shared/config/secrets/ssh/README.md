@@ -1,13 +1,12 @@
-# SSH public keys
+# Local SSH key pairs
 
-This directory is exposed at `~/.config/secrets/ssh` through the repo-backed
-Home Manager symlink. Store public SSH keys here when local tools need a stable
-`IdentityFile` path. Never store private keys in this directory.
+Use `github/<account>`, `gitlab/<account>` and `remote/<host>` under this
+directory. Each local private key has a matching public key with the suffix
+`.pub`. Keep directories at 0700 and both files at 0600. Keep both files out
+of Git and the Nix store. Retain recovery copies in 1Password.
 
-Payload files are ignored by default, so local public keys are not committed or
-published to the standalone `.config` mirror. To intentionally track a specific
-public key, add an explicit negation rule to the parent `.gitignore`, for example:
-
-```gitignore
-!/ssh/example.pub
-```
+An SSH client configured with a public key still needs its signing agent.
+Moving a key pair here does not change which identity a client uses. Keep
+older public-key references in place until each client has switched.
+Verify each pair locally by comparing the public key derived by `ssh-keygen -y`
+with the adjacent public key, ignoring comments. Never log key material.

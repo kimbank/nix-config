@@ -9,8 +9,8 @@ Include ~/.config/ssh/index.conf
 ```
 
 Home Manager deliberately does not own `~/.ssh/config`. This keeps the shared
-configuration opt-in and leaves all of `~/.ssh`, including `known_hosts`,
-private keys, and runtime sockets, outside the repo-backed directory.
+configuration opt-in and keeps `known_hosts` and runtime sockets in `~/.ssh`.
+See the [local key guide](../secrets/ssh/README.md) for key storage.
 
 ## Tracking policy
 

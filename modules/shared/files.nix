@@ -13,6 +13,8 @@ let
       config.lib.file.mkOutOfStoreSymlink "${repoRoot}/modules/shared/config/${name}";
 in
 {
+  ".aws/config".source = configPath "aws/config";
+  ".aws/credentials".source = configPath "aws/credentials";
   ".config/1Password".source = configPath "1Password";
   ".config/btop".source = configPath "btop";
   ".config/cmux".source = configPath "cmux";
@@ -24,6 +26,7 @@ in
   ".config/ssh".source = configPath "ssh";
   ".config/wezterm".source = configPath "wezterm";
   ".config/worktrunk".source = configPath "worktrunk";
+  ".oci/config".source = configPath "oci/config";
   # Prefer ` over won-sign in Korean input for Cocoa text-system apps.
   "Library/KeyBindings/DefaultKeyBinding.dict".text = ''
     {

@@ -1,0 +1,4 @@
+# Track only the shared guide and this policy. All rules are machine-local.
+*
+!/.gitignore
+!/README.md

@@ -1,31 +1,27 @@
-# Local secret material
+# Local credentials
 
-Home Manager exposes this directory at `~/.config/secrets` as a writable,
-repo-backed symlink. It provides stable local paths for public SSH keys and
-`ssh-tresor` ciphertext without putting the payload files in Git.
+The working directory is `modules/shared/config/secrets` in the local
+nix-config checkout. The existing Home Manager link at `~/.config/secrets`
+still serves clients using the older paths.
 
-## Layout
+| Directory | Local contents |
+| --- | --- |
+| [ssh](ssh/README.md) | SSH key pairs grouped by service or host |
+| [direnv](direnv/README.md) | Environment files selected by project rules |
 
-- [`ssh/`](ssh/README.md) stores local copies of public SSH keys used by tools
-  that require an `IdentityFile` path.
-- [`tresor/`](tresor/README.md) stores credentials encrypted with an SSH key
-  provided by the configured SSH agent.
+## Handling local files
 
-Never store plaintext credentials or private SSH keys anywhere under this
-directory.
+Keep credential directories at 0700 and files at 0600. Unencrypted keys can
+be used by any process with read access. Keep the originals in 1Password.
+Only the ignore rules and guides are tracked. Never force-add local files.
+Check `git ls-files -- modules/shared/config/secrets` from the repository root
+before publishing. The config mirror includes tracked files.
 
-## Git and mirror policy
+Use the Git-backed flake from the checkout. Read credentials at runtime from
+the checkout path. Do not use a `path:` flake, copy the checkout into the
+Nix store, or interpolate the values into derivations. Ignoring files in Git
+does not protect against these operations.
 
-The directory-level [`.gitignore`](.gitignore) ignores every payload by default and
-allowlists only documentation. This also keeps local payloads out of the
-standalone `.config` mirror, which is published from Git-tracked content.
-
-Public keys are not secret, but they stay local by default to avoid publishing
-unnecessary account and key metadata. Encrypted `.tresor` files also stay local
-by default. To intentionally track a specific file, add an explicit negation
-rule to [`.gitignore`](.gitignore):
-
-```gitignore
-!/ssh/example.pub
-!/tresor/example.tresor
-```
+A fresh clone will lack these files. Before removing a checkout or cleaning
+ignored files, verify the recovery copies. Git clean with `-x` or `-X`
+can delete ignored credentials.
