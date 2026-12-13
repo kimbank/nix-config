@@ -33,7 +33,6 @@ with pkgs;
   # G
   git
   git-lfs
-  glab
   go
   google-cloud-sdk
 

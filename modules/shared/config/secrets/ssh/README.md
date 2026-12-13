@@ -1,6 +1,6 @@
 # Local SSH key pairs
 
-Use `github/<account>`, `gitlab/<account>` and `remote/<host>` under this
+Use `github/<account>` and `remote/<host>` under this
 directory. Each local private key has a matching public key with the suffix
 `.pub`. Keep directories at 0700 and both files at 0600. Keep both files out
 of Git and the Nix store. Retain recovery copies in 1Password.

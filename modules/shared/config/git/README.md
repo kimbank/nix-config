@@ -9,7 +9,7 @@ disabled so it does not generate a competing global identity or config file.
 
 The directory-level `.gitignore` tracks the shared `config`, this documentation,
 and the ignore policy itself. Account include files may contain account names,
-email addresses, checkout paths, and SSH key paths, so `github/` and `gitlab/` stay
+email addresses, checkout paths, and SSH key paths, so account directories stay
 local and must not enter this repository or the standalone `.config` mirror.
 
 Expected local layout:
