@@ -17,6 +17,7 @@ on:
         type: choice
         options:
           - config
+          - nvim
           - all
 
 concurrency:
@@ -45,7 +46,7 @@ jobs:
           set -euo pipefail
           if [[ -z "${PUBLISH_GITHUB_TOKEN:-}" ]]; then
             echo "Missing DOT_CONFIG_MIRROR_REPO_TOKEN secret." >&2
-            echo "Create a fine-grained token with Contents write access to kimbank/.config." >&2
+            echo "Grant Contents write access to kimbank/.config and kimbank/nvim." >&2
             exit 1
           fi
 
@@ -60,5 +61,5 @@ jobs:
           TARGET_INPUT: ${{ github.event.inputs.target }}
         run: |
           set -euo pipefail
-          target="${TARGET_INPUT:-config}"
+          target="${TARGET_INPUT:-all}"
           bash ./.github/scripts/dot-config-mirror/publish-config-mirrors.sh "$target" --ref "$GITHUB_SHA"

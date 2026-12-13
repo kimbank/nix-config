@@ -304,7 +304,7 @@ This repository includes:
 - `.github/scripts/dot-config-mirror/publish-config-mirrors.sh` for local manual publishing or workflow use
 - `.github/workflows/publish-dot-config-mirror-repo.yml` for automatic publishing on pushes to `main`
 
-The publish flow uses `git subtree split` on `modules/shared/config` and force-pushes the resulting history to the mirror repository branch. Do not make direct commits in the mirror repo unless you intentionally want them overwritten by the next publish.
+Matching pushes to `main` publish both `config` and `nvim`. The latter splits `modules/shared/config/nvim` into [`kimbank/nvim`](https://github.com/kimbank/nvim) with `init.lua` at the root. Manual runs accept `config`, `nvim`, or `all`. Each target is force-updated with `git subtree split` history; edit the source here, not the mirrors.
 
 ### GitHub Actions setup
 
@@ -315,7 +315,7 @@ If you store it as an environment secret instead of a repository secret, attach 
 Recommended scope:
 
 - Fine-grained personal access token
-- Repository access limited to `kimbank/.config`
+- Repository access limited to `kimbank/.config` and `kimbank/nvim`
 - Repository permission `Contents: Read and write`
 
 `GITHUB_TOKEN` from the `nix-config` Actions run is not intended for pushing to other repositories, so the workflow uses this separate secret for cross-repo publishing.

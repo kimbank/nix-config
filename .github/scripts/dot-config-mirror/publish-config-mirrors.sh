@@ -11,7 +11,7 @@ dry_run=0
 
 usage() {
   cat <<EOF
-Usage: ${script_name} [--branch BRANCH] [--ref GIT_REF] [--dry-run] [all|config]
+Usage: ${script_name} [--branch BRANCH] [--ref GIT_REF] [--dry-run] [all|config|nvim]
 
 Publishes the repo-managed config tree to a standalone mirror repository by
 splitting subtree history from this repository and force-pushing the result.
@@ -19,10 +19,12 @@ splitting subtree history from this repository and force-pushing the result.
 Targets:
   all       publish every configured mirror target
   config    publish modules/shared/config -> kimbank/.config
+  nvim      publish modules/shared/config/nvim -> kimbank/nvim
 
 Environment overrides:
   PUBLISH_GITHUB_TOKEN      optional token injected into https://github.com/... URLs
   CONFIG_MIRROR_URL         override the .config mirror repo URL
+  NVIM_MIRROR_URL           override the nvim mirror repo URL
 
 Notes:
   - This is a mirror-style publish. The target branch is force-updated.
@@ -35,6 +37,9 @@ target_prefix() {
     config)
       printf '%s\n' 'modules/shared/config'
       ;;
+    nvim)
+      printf '%s\n' 'modules/shared/config/nvim'
+      ;;
     *)
       return 1
       ;;
@@ -45,6 +50,9 @@ target_repo_url() {
   case "$1" in
     config)
       printf '%s\n' "${CONFIG_MIRROR_URL:-git@github.com:kimbank/.config.git}"
+      ;;
+    nvim)
+      printf '%s\n' "${NVIM_MIRROR_URL:-git@github.com:kimbank/nvim.git}"
       ;;
     *)
       return 1
@@ -121,10 +129,10 @@ while [[ $# -gt 0 ]]; do
       exit 0
       ;;
     all)
-      targets=("config")
+      targets=("config" "nvim")
       shift
       ;;
-    config)
+    config|nvim)
       targets+=("$1")
       shift
       ;;

@@ -12,7 +12,7 @@ Current conventions:
 
 ## dot-config-mirror
 
-`dot-config-mirror/` contains the helper script used to publish `modules/shared/config` from this repository into the standalone `kimbank/.config` mirror repository.
+`config` publishes `modules/shared/config` to `kimbank/.config`; `nvim` publishes `modules/shared/config/nvim` to `kimbank/nvim`. Use `all` for both. Override destinations with `CONFIG_MIRROR_URL` and `NVIM_MIRROR_URL` respectively.
 
 Files:
 
@@ -25,4 +25,4 @@ export PUBLISH_GITHUB_TOKEN=YOUR_TOKEN
 bash ./.github/scripts/dot-config-mirror/publish-config-mirrors.sh config
 ```
 
-This is a mirror publish, not bidirectional sync. The target branch is force-updated from this repo's subtree history, so the standalone `.config` repo should be treated as an output, not the source of truth.
+Both mirrors are outputs, not sources of truth. Each target branch is force-updated from this repo's subtree history.

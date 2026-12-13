@@ -41,6 +41,7 @@ This repository is a macOS-first `nix-darwin` flake for a single Apple Silicon h
 ## Mirror Publishing
 
 - `modules/shared/config/` is a source-of-truth tree in this repo and can be mirrored to the standalone `kimbank/.config` GitHub repo.
+- The `nvim` target also mirrors `modules/shared/config/nvim/` to `kimbank/nvim`. Matching main pushes publish both; `DOT_CONFIG_MIRROR_REPO_TOKEN` needs Contents write on both repositories.
 - Local mirror publishing lives in `.github/scripts/dot-config-mirror/publish-config-mirrors.sh`.
 - GitHub Actions mirror publishing lives in `.github/workflows/publish-dot-config-mirror-repo.yml`.
 - Mirror publishing is one-way from this repo outward via subtree split plus force-push. Do not assume bidirectional sync with the standalone repo.

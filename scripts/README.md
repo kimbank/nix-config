@@ -1,5 +1,7 @@
 # Local Setup Scripts
 
+For `config`, `nvim`, or `all` mirror publishing, use the [workflow helper](../.github/scripts/README.md#dot-config-mirror), not a local setup script.
+
 `scripts/` contains repo-local helper scripts that are meant to be run by a person on their own machine. These scripts handle local setup, bootstrap, and one-off maintenance tasks that should stay outside the Nix module layer.
 
 This directory is organized by task, not by file type. Prefer a task-specific subdirectory when a script needs companion files such as `.env.example`, fixtures, or helper notes.
