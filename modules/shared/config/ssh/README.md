@@ -64,14 +64,17 @@ Keep host-specific declarations in those fragments. For example:
 Host example
     HostName 192.0.2.10
     User ubuntu
-    IdentityFile ~/.config/secrets/ssh/example.pub
+    IdentityFile ~/path/to/nix-config/modules/shared/config/secrets/ssh/remote/example
     IdentitiesOnly yes
+    IdentityAgent none
+    BatchMode yes
 ```
 
-The `IdentityFile` may be a public key whose matching private key is held by the
-1Password SSH Agent. The tracked fallback `IdentityAgent` selects that agent for
-OpenSSH clients, including GUI applications that do not inherit a shell's
-`SSH_AUTH_SOCK`.
+Use the actual checkout path and verify the server's host key before enabling
+batch mode. The example reads the private key directly. For a host that needs
+an agent, select its socket in that host's local fragment. Shared settings
+leave `SSH_AUTH_SOCK` and the default `IdentityAgent` unchanged. Existing
+terminals may still have a previously exported socket until restarted.
 
 ## Verification
 
