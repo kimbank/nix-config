@@ -42,6 +42,9 @@ _:
   # L
   "libreoffice"
 
+  # N
+  "notion"
+
   # O
   "obsidian"
 
@@ -54,6 +57,7 @@ _:
 
   # S
   "shottr"
+  "slack"
   "slack-cli"
   "stats"
 
