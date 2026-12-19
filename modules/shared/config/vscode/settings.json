@@ -3,6 +3,7 @@
   "workbench.iconTheme": "material-icon-theme",
   "workbench.preferredDarkColorTheme": "Dark Modern",
   "workbench.preferredLightColorTheme": "Light Modern",
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
   "window.autoDetectColorScheme": true,
   "material-icon-theme.activeIconPack": "nest",
   "gitlens.ai.generateCommitMessage.customInstructions": "<type>: <description>\\n<body> 구조에서 type 에는 적절한 태그 붙이고, description 은 한국어로 잘 작성 (단, 용어는 영어로 표기해도 됨, 억지 번역 지양)",
