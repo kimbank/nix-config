@@ -29,6 +29,7 @@ _:
   # G
   "ghostty"
   "google-chrome"
+  "google-chrome@dev"
 
   # H
   "hermes-desktop"
