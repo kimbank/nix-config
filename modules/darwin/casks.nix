@@ -48,7 +48,6 @@ _:
 
   # O
   "obsidian"
-  "ollama-app"
 
   # P
   "protonvpn"
