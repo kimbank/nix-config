@@ -26,6 +26,9 @@ _:
   "discord"
   "dockdoor" # for alt + tab
 
+  # F
+  "figma"
+
   # G
   "ghostty"
   "google-chrome"
