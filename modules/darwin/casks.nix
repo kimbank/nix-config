@@ -26,6 +26,9 @@ _:
   "discord"
   "dockdoor" # for alt + tab
 
+  # E
+  "ego-lite"
+
   # F
   "figma"
 
