@@ -51,6 +51,9 @@ with pkgs;
   kubeseal
   kubernetes-helm
 
+  # M
+  mkcert
+
   # N
   nixd
   nixfmt
